@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hermes Agent — Swiss International Deck</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;600;800;900&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@500;700&family=Noto+Sans+SC:wght@400;500;700&display=swap');
+
+:root {
+  --paper: #fafaf8;
+  --ink: #0a0a0a;
+  --accent: #002FA7;
+  --hairline: #cfcfc8;
+  --card-bg: #ffffff;
+  --muted: #787872;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; border-radius: 0; }
+
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: 'Inter', -apple-system, 'Noto Sans SC', sans-serif;
+  font-size: 15px;
+  line-height: 1.6;
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ---- Typography ---- */
+.display {
+  font-family: 'Inter Tight', -apple-system, 'Noto Sans SC', sans-serif;
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+}
+.headline {
+  font-family: 'Inter Tight', -apple-system, 'Noto Sans SC', sans-serif;
+  font-weight: 600;
+  line-height: 1.15;
+}
+.mono {
+  font-family: 'JetBrains Mono', 'Cascadia Code', monospace;
+  font-weight: 500;
+}
+.label {
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  color: var(--muted);
+  font-weight: 500;
+}
+.body-text {
+  font-size: 14.5px;
+  color: #444;
+  line-height: 1.65;
+}
+
+/* ---- Slides ---- */
+.slides {
+  width: 100vw; height: 100vh;
+  position: relative;
+  overflow: hidden;
+}
+.slide {
+  width: 100vw; height: 100vh;
+  position: absolute; top: 0; left: 0;
+  display: none;
+  padding: 72px 88px;
+  overflow: hidden;
+}
+.slide.active { display: flex; flex-direction: column; justify-content: center; }
+.slide-closing.active { display: flex; flex-direction: row; height: 100vh; padding: 0; }
+
+/* ---- Chromes ---- */
+.slide-chrome {
+  position: absolute;
+  left: 88px; right: 88px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: #b0b0a8;
+  z-index: 10;
+}
+.chrome-top { top: 28px; display: flex; justify-content: space-between; }
+.chrome-bot { bottom: 28px; display: flex; justify-content: space-between; }
+.chrome-top span, .chrome-bot span { font-weight: 500; }
+
+/* ---- Hairlines ---- */
+.hr {
+  border: none;
+  border-top: 1px solid var(--hairline);
+  margin: 0;
+}
+.hr-accent {
+  border: none;
+  border-top: 1px solid var(--accent);
+  opacity: 0.35;
+}
+
+/* ---- Accent bar ---- */
+.accent-bar {
+  width: 56px;
+  height: 3px;
+  background: var(--accent);
+  margin-bottom: 24px;
+}
+
+/* ---- Cards ---- */
+.card {
+  background: var(--card-bg);
+  border: 1px solid var(--hairline);
+  padding: 28px 24px;
+}
+.card-num {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: var(--accent);
+  margin-bottom: 10px;
+}
+.card-title {
+  font-size: 16.5px;
+  font-weight: 600;
+  margin-bottom: 8px;
+  line-height: 1.25;
+}
+
+/* ---- 16-column grid ---- */
+.grid-16 {
+  display: grid;
+  grid-template-columns: repeat(16, 1fr);
+  gap: 24px;
+  width: 100%;
+}
+.grid-8 {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 24px;
+  width: 100%;
+}
+.grid-4 {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 24px;
+  width: 100%;
+}
+.grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 24px;
+  width: 100%;
+}
+
+/* ---- KPI ---- */
+.kpi-val {
+  font-family: 'Inter Tight', sans-serif;
+  font-weight: 800;
+  font-size: 54px;
+  color: var(--accent);
+  line-height: 1;
+}
+.kpi-label {
+  font-size: 12.5px;
+  color: var(--muted);
+  margin-top: 8px;
+  line-height: 1.4;
+  text-align: left;
+  padding-left: 2px;
+}
+
+/* ---- H-bar ---- */
+.hbar-row {
+  display: flex;
+  align-items: center;
+  margin-bottom: 16px;
+}
+.hbar-label {
+  width: 140px;
+  font-size: 13px;
+  font-weight: 500;
+  text-align: right;
+  padding-right: 20px;
+  flex-shrink: 0;
+}
+.hbar-track {
+  flex: 1;
+  height: 28px;
+  background: #ecece6;
+  position: relative;
+}
+.hbar-fill {
+  height: 100%;
+  background: var(--accent);
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding-right: 12px;
+  min-width: 40px;
+}
+.hbar-val {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  font-weight: 700;
+  color: #fff;
+}
+
+/* ---- Timeline ---- */
+.timeline {
+  position: relative;
+  padding-left: 32px;
+}
+.timeline::before {
+  content: '';
+  position: absolute;
+  left: 3px; top: 8px; bottom: 8px;
+  width: 1px;
+  border-left: 1.5px dashed var(--hairline);
+}
+.timeline-node {
+  position: relative;
+  margin-bottom: 36px;
+  padding-left: 32px;
+}
+.timeline-node::before {
+  content: '';
+  position: absolute;
+  left: -31px; top: 11px;
+  width: 8px; height: 8px;
+  background: var(--accent);
+}
+.timeline-year {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: var(--muted);
+  margin-bottom: 2px;
+}
+.timeline-title {
+  font-size: 16px;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+/* ---- Dot matrix ---- */
+.dot-matrix {
+  position: absolute;
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 6px;
+  opacity: 0.12;
+}
+.dot-matrix span {
+  width: 5px; height: 5px;
+  background: var(--ink);
+  border-radius: 50%;
+}
+
+/* ---- Why Now ---- */
+.why-now-col {
+  display: flex;
+  flex-direction: column;
+}
+.why-now-cat {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--muted);
+  margin-bottom: 12px;
+}
+.why-now-head {
+  font-size: 18px;
+  font-weight: 600;
+  margin-bottom: 10px;
+  line-height: 1.25;
+}
+.why-now-body {
+  font-size: 13.5px;
+  color: #555;
+  line-height: 1.6;
+  margin-bottom: 16px;
+  flex: 1;
+}
+.why-now-num {
+  font-family: 'Inter Tight', sans-serif;
+  font-weight: 800;
+  font-size: 42px;
+  line-height: 1;
+}
+
+/* ---- Slide-specific overrides ---- */
+.slide-cover {
+  background: var(--accent);
+  color: #fff;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+}
+.slide-closing {
+  padding: 0;
+}
+
+/* ---- Counter ---- */
+.slide-counter {
+  position: fixed;
+  bottom: 28px; right: 88px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  color: #b0b0a8;
+  z-index: 100;
+}
+
+/* ---- Utilities ---- */
+.flex-center { display: flex; align-items: center; justify-content: center; }
+.text-right { text-align: right; }
+.mt-8 { margin-top: 8px; }
+.mt-16 { margin-top: 16px; }
+.mt-24 { margin-top: 24px; }
+.mt-32 { margin-top: 32px; }
+.mt-48 { margin-top: 48px; }
+.mb-16 { margin-bottom: 16px; }
+.mb-24 { margin-bottom: 24px; }
+.mb-32 { margin-bottom: 32px; }
+.gap-32 { gap: 32px; }
+.gap-48 { gap: 48px; }
+</style>
+</head>
+<body>
+
+<div class="slides" id="slides">
+
+<!-- ====== S01: COVER ====== -->
+<div class="slide active slide-cover" id="s1" style="justify-content:flex-end;align-items:flex-start;text-align:left;padding-bottom:120px;padding-left:120px">
+  <!-- ASCII breath dot-matrix -->
+  <div class="dot-matrix" style="top:8%;right:8%;left:auto">
+    <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+    <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+    <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+    <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+    <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+    <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+  </div>
+  <div class="dot-matrix" style="bottom:8%;left:8%">
+    <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+    <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+    <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+    <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+  </div>
+
+  <div>
+    <div class="display" style="font-size:8.8vw;line-height:0.95;letter-spacing:-0.03em">
+      Hermes<br>Agent
+    </div>
+    <div style="margin-top:28px">
+      <div class="hr" style="border-color:rgba(255,255,255,0.22);width:160px;margin-bottom:24px"></div>
+      <div class="mono" style="font-size:14px;opacity:0.65">Open-source AI agent framework</div>
+      <div class="mono" style="font-size:14px;opacity:0.65;margin-top:4px">Nous Research · 2024–2026</div>
+    </div>
+  </div>
+
+  <div class="slide-chrome chrome-top">
+    <span>NOUS RESEARCH</span>
+    <span>SWISS INTERNATIONAL · IKB</span>
+  </div>
+  <div class="slide-chrome chrome-bot">
+    <span>TOPIC: PLATFORM OVERVIEW</span>
+    <span>№ 01/08</span>
+  </div>
+</div>
+
+<!-- ====== S06: KPI TOWER ====== -->
+<div class="slide" id="s2">
+  <div class="display" style="font-size:42px;margin-bottom:56px">Hermes by Numbers</div>
+
+  <div class="grid-4">
+    <!-- Col 1: 20+ platforms → 2nd tallest -->
+    <div style="display:flex;flex-direction:column;align-items:center;justify-content:flex-end">
+      <div style="width:90px;height:280px;background:var(--accent);display:flex;align-items:flex-start;justify-content:center;padding-top:16px">
+        <span class="mono" style="color:#fff;font-size:28px;font-weight:700">20+</span>
+      </div>
+      <div class="kpi-label" style="margin-top:14px;max-width:120px">
+        Messaging<br>platforms
+      </div>
+    </div>
+
+    <!-- Col 2: 17k+ tests → tallest (largest number) -->
+    <div style="display:flex;flex-direction:column;align-items:center;justify-content:flex-end">
+      <div style="width:90px;height:370px;background:var(--accent);opacity:0.82;display:flex;align-items:flex-start;justify-content:center;padding-top:16px">
+        <span class="mono" style="color:#fff;font-size:28px;font-weight:700">17k+</span>
+      </div>
+      <div class="kpi-label" style="margin-top:14px;max-width:120px">
+        Tests across<br>~900 files
+      </div>
+    </div>
+
+    <!-- Col 3: 15+ providers → 3rd -->
+    <div style="display:flex;flex-direction:column;align-items:center;justify-content:flex-end">
+      <div style="width:90px;height:200px;background:var(--accent);opacity:0.63;display:flex;align-items:flex-start;justify-content:center;padding-top:16px">
+        <span class="mono" style="color:#fff;font-size:28px;font-weight:700">15+</span>
+      </div>
+      <div class="kpi-label" style="margin-top:14px;max-width:120px">
+        LLM<br>providers
+      </div>
+    </div>
+
+    <!-- Col 4: 4 surfaces → shortest (smallest number) -->
+    <div style="display:flex;flex-direction:column;align-items:center;justify-content:flex-end">
+      <div style="width:90px;height:100px;background:var(--accent);display:flex;align-items:flex-start;justify-content:center;padding-top:16px">
+        <span class="mono" style="color:#fff;font-size:28px;font-weight:700">4</span>
+      </div>
+      <div class="kpi-label" style="margin-top:14px;max-width:120px">
+        Surfaces<br>(CLI · TUI · Desktop · Gateway)
+      </div>
+    </div>
+  </div>
+
+  <div class="slide-chrome chrome-top">
+    <span>HERMES AGENT · METRICS</span>
+    <span>IKB</span>
+  </div>
+  <div class="slide-chrome chrome-bot">
+    <span>DATA: GITHUB / NPM / PYPI</span>
+    <span>№ 02/08</span>
+  </div>
+</div>
+
+<!-- ====== S07: H-BAR CHART ====== -->
+<div class="slide" id="s3">
+  <div class="display" style="font-size:42px;margin-bottom:52px">Provider Ecosystem</div>
+
+  <div style="max-width:780px">
+    <div class="hbar-row">
+      <div class="hbar-label">OpenRouter</div>
+      <div class="hbar-track"><div class="hbar-fill" style="width:100%"><span class="hbar-val">250+ models</span></div></div>
+    </div>
+    <div class="hbar-row">
+      <div class="hbar-label">Anthropic</div>
+      <div class="hbar-track"><div class="hbar-fill" style="width:92%;justify-content:flex-end;padding-right:12px"><span class="hbar-val">Claude 4</span></div></div>
+    </div>
+    <div class="hbar-row">
+      <div class="hbar-label">Google Gemini</div>
+      <div class="hbar-track"><div class="hbar-fill" style="width:85%;justify-content:flex-end;padding-right:12px"><span class="hbar-val">2.5 Pro</span></div></div>
+    </div>
+    <div class="hbar-row">
+      <div class="hbar-label">DeepSeek</div>
+      <div class="hbar-track"><div class="hbar-fill" style="width:78%;justify-content:flex-end;padding-right:12px"><span class="hbar-val">V4 Pro</span></div></div>
+    </div>
+    <div class="hbar-row">
+      <div class="hbar-label">OpenAI</div>
+      <div class="hbar-track"><div class="hbar-fill" style="width:70%;justify-content:flex-end;padding-right:12px"><span class="hbar-val">GPT-5</span></div></div>
+    </div>
+    <div class="hbar-row">
+      <div class="hbar-label">xAI / Grok</div>
+      <div class="hbar-track"><div class="hbar-fill" style="width:55%;justify-content:flex-end;padding-right:12px"><span class="hbar-val">Grok-4</span></div></div>
+    </div>
+    <div class="hbar-row">
+      <div class="hbar-label">MiniMax</div>
+      <div class="hbar-track"><div class="hbar-fill" style="width:48%;justify-content:flex-end;padding-right:12px"><span class="hbar-val">M2.7</span></div></div>
+    </div>
+    <div class="hbar-row">
+      <div class="hbar-label">HuggingFace</div>
+      <div class="hbar-track"><div class="hbar-fill" style="width:42%;justify-content:flex-end;padding-right:12px"><span class="hbar-val">Local</span></div></div>
+    </div>
+  </div>
+
+  <div style="margin-top:24px;font-size:12px;color:var(--muted)">
+    Bar width = relative ecosystem integration depth (API surface × tool compatibility)
+  </div>
+
+  <div class="slide-chrome chrome-top">
+    <span>PROVIDERS · RANKED</span>
+    <span>IKB</span>
+  </div>
+  <div class="slide-chrome chrome-bot">
+    <span>TOPIC: INTEGRATION DEPTH</span>
+    <span>№ 03/08</span>
+  </div>
+</div>
+
+<!-- ====== S04: SIX CELLS ====== -->
+<div class="slide" id="s4">
+  <div class="display" style="font-size:42px;margin-bottom:48px">Capability Map</div>
+
+  <div class="grid-2" style="gap:28px 64px">
+    <div class="card">
+      <div class="card-num">01</div>
+      <div class="card-title">Persistent Memory</div>
+      <div class="body-text">Durable facts survive across sessions. Pluggable backends: built-in, Honcho, Mem0, Supermemory. Auto-injected into every turn.</div>
+    </div>
+    <div class="card">
+      <div class="card-num">02</div>
+      <div class="card-title">Self-Improving Skills</div>
+      <div class="body-text">Proven workflows saved as reusable SKILL.md documents. 200+ built-in skills. Learned from correction, never repeated.</div>
+    </div>
+    <div class="card">
+      <div class="card-num">03</div>
+      <div class="card-title">Multi-Agent Delegation</div>
+      <div class="body-text">Spawn parallel subagents for isolated work. Orchestrator pattern with configurable depth and concurrency limits.</div>
+    </div>
+    <div class="card">
+      <div class="card-num">04</div>
+      <div class="card-title">Full System Access</div>
+      <div class="body-text">Terminal, browser, file system, Python execution. Local, Docker, SSH, Modal, and Daytona backends.</div>
+    </div>
+    <div class="card">
+      <div class="card-num">05</div>
+      <div class="card-title">Cron Scheduling</div>
+      <div class="body-text">Scheduled autonomous jobs with model selection, skill preloading, script injection, and multi-platform delivery.</div>
+    </div>
+    <div class="card">
+      <div class="card-num">06</div>
+      <div class="card-title">Plugin Architecture</div>
+      <div class="body-text">Memory providers, model backends, context engines, image gen. Extend without touching core. Pip or local install.</div>
+    </div>
+  </div>
+
+  <div class="slide-chrome chrome-top">
+    <span>ARCHITECTURE · CAPABILITIES</span>
+    <span>IKB</span>
+  </div>
+  <div class="slide-chrome chrome-bot">
+    <span>TOPIC: FEATURE OVERVIEW</span>
+    <span>№ 04/08</span>
+  </div>
+</div>
+
+<!-- ====== S02: VERTICAL TIMELINE ====== -->
+<div class="slide" id="s5">
+  <div class="display" style="font-size:42px;margin-bottom:48px">Development Timeline</div>
+
+  <div class="grid-2 gap-48">
+    <div class="timeline">
+      <div class="timeline-node">
+        <div class="timeline-year">2024 Q3</div>
+        <div class="timeline-title">Initial Release</div>
+        <div class="body-text">CLI agent with tool calling, terminal and file access, OpenRouter integration.</div>
+      </div>
+      <div class="timeline-node">
+        <div class="timeline-year">2024 Q4</div>
+        <div class="timeline-title">Gateway Launch</div>
+        <div class="body-text">Telegram, Discord, Slack. Multi-platform messaging with full agent capabilities.</div>
+      </div>
+      <div class="timeline-node">
+        <div class="timeline-year">2025 Q1</div>
+        <div class="timeline-title">Memory + Skills</div>
+        <div class="body-text">Persistent cross-session memory. Skill system for reusable workflows. Plugin architecture.</div>
+      </div>
+      <div class="timeline-node">
+        <div class="timeline-year">2025 Q3</div>
+        <div class="timeline-title">TUI + Desktop</div>
+        <div class="body-text">Ink-based terminal UI. Electron desktop app. ACP server for IDE integration.</div>
+      </div>
+    </div>
+
+    <div class="timeline">
+      <div class="timeline-node">
+        <div class="timeline-year">2025 Q4</div>
+        <div class="timeline-title">Profiles + Kanban</div>
+        <div class="body-text">Multi-profile isolation. Durable multi-agent kanban board with worker orchestration.</div>
+      </div>
+      <div class="timeline-node">
+        <div class="timeline-year">2026 Q1</div>
+        <div class="timeline-title">Safety Systems</div>
+        <div class="body-text">Loop detection, circuit breaker, DeerFlow-derived guardrails, credential pools.</div>
+      </div>
+      <div class="timeline-node">
+        <div class="timeline-year">2026 Q2</div>
+        <div class="timeline-title">Ecosystem Growth</div>
+        <div class="body-text">20+ platforms, 15+ providers, 200+ skills, 17k tests. Active open-source community.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="slide-chrome chrome-top">
+    <span>CHRONOLOGY · MILESTONES</span>
+    <span>IKB</span>
+  </div>
+  <div class="slide-chrome chrome-bot">
+    <span>TOPIC: PROJECT HISTORY</span>
+    <span>№ 05/08</span>
+  </div>
+</div>
+
+<!-- ====== S03: STATEMENT ====== -->
+<div class="slide" id="s6">
+  <div class="display" style="font-size:8.5vw;line-height:1.0;max-width:85%">
+    The core is a narrow waist. Capability lives at the edges.
+  </div>
+
+  <div style="margin-top:48px">
+    <div class="hr" style="width:120px;margin-bottom:24px"></div>
+    <div class="body-text" style="max-width:540px;font-size:15px;margin-left:0.15em">
+      Every design decision in Hermes traces to two principles: prompt caching is sacred,
+      and the agent core stays minimal. New capability arrives as CLI commands, skills,
+      service-gated tools, plugins, or MCP servers — not as core surface.
+    </div>
+  </div>
+
+  <!-- Corner dot matrices -->
+  <div class="dot-matrix" style="bottom:12%;right:9%">
+    <span></span><span></span><span></span><span></span><span></span><span></span>
+    <span></span><span></span><span></span><span></span><span></span><span></span>
+    <span></span><span></span><span></span><span></span><span></span><span></span>
+    <span></span><span></span><span></span><span></span><span></span><span></span>
+  </div>
+
+  <div class="slide-chrome chrome-top">
+    <span>PHILOSOPHY · DESIGN PRINCIPLE</span>
+    <span>IKB</span>
+  </div>
+  <div class="slide-chrome chrome-bot">
+    <span>TOPIC: ARCHITECTURE PHILOSOPHY</span>
+    <span>№ 06/08</span>
+  </div>
+</div>
+
+<!-- ====== S18: WHY NOW ====== -->
+<div class="slide" id="s7">
+  <div class="display" style="font-size:42px;margin-bottom:52px">Why Hermes Now</div>
+
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:40px">
+    <div class="why-now-col">
+      <div class="why-now-cat">Trend</div>
+      <div class="why-now-head">Agent-Native<br>Tooling</div>
+      <div class="why-now-body">
+        LLMs are commodities. The moat is in the agent loop — memory, skills, tool
+        orchestration, and runtime safety. Hermes ships all of it in one open-source package.
+      </div>
+      <div class="why-now-num">01</div>
+    </div>
+    <div class="why-now-col">
+      <div class="why-now-cat">Trend</div>
+      <div class="why-now-head">Multi-Surface<br>Presence</div>
+      <div class="why-now-body">
+        Users expect their agent everywhere — terminal, chat apps, IDE, web dashboard.
+        Hermes runs the same core across 20+ platforms with session continuity.
+      </div>
+      <div class="why-now-num">02</div>
+    </div>
+    <div class="why-now-col">
+      <div class="why-now-cat">Trend</div>
+      <div class="why-now-head">Provider<br>Agnosticism</div>
+      <div class="why-now-body">
+        Vendor lock-in is the enemy. Hermes works with any LLM through a unified
+        interface — swap models mid-workflow without changing anything else.
+      </div>
+      <div class="why-now-num">03</div>
+    </div>
+  </div>
+
+  <div class="slide-chrome chrome-top">
+    <span>MARKET · POSITIONING</span>
+    <span>IKB</span>
+  </div>
+  <div class="slide-chrome chrome-bot">
+    <span>TOPIC: STRATEGIC RATIONALE</span>
+    <span>№ 07/08</span>
+  </div>
+</div>
+
+<!-- ====== S09: CLOSING MANIFESTO ====== -->
+<div class="slide slide-closing" id="s8">
+  <!-- Left: accent block -->
+  <div style="flex:1;background:var(--accent);display:flex;align-items:center;justify-content:center;padding:80px;position:relative;overflow:hidden">
+    <!-- Dot matrix in corner -->
+    <div class="dot-matrix" style="top:14%;left:12%;opacity:0.10">
+      <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+      <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+      <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+      <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+      <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+      <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+    </div>
+    <div>
+      <div class="mono" style="font-size:12px;opacity:0.55;margin-bottom:32px;color:#fff">CLOSING MANIFESTO</div>
+      <div class="display" style="font-size:52px;color:#fff;line-height:1.1">
+        Your agent.<br>Your rules.<br>Your data.
+      </div>
+      <div class="hr" style="border-color:rgba(255,255,255,0.2);width:80px;margin:40px 0"></div>
+      <div style="font-size:14px;opacity:0.6;color:#fff;line-height:1.8">
+        Open source. Apache-2.0.<br>
+        Self-hosted. Local-first.<br>
+        No telemetry. No lock-in.
+      </div>
+    </div>
+  </div>
+
+  <!-- Right: white block -->
+  <div style="flex:1;background:#fff;display:flex;align-items:center;justify-content:center;padding:80px">
+    <div style="max-width:380px">
+      <div class="headline" style="font-size:26px;margin-bottom:32px">Get Started</div>
+      <div style="font-size:14.5px;color:#555;line-height:2.0">
+        1 &nbsp; Install:
+          <span class="mono" style="font-size:11px;color:var(--accent);display:block;margin-left:28px;margin-top:4px">curl -fsSL h8s.cc/install | bash</span><br>
+        2 &nbsp; Setup:
+          <span class="mono" style="font-size:11px;color:var(--accent);display:block;margin-left:28px;margin-top:4px">hermes setup</span><br>
+        3 &nbsp; Chat:
+          <span class="mono" style="font-size:11px;color:var(--accent);display:block;margin-left:28px;margin-top:4px">hermes</span><br>
+        4 &nbsp; Gateway:
+          <span class="mono" style="font-size:11px;color:var(--accent);display:block;margin-left:28px;margin-top:4px">hermes gateway run</span><br>
+      </div>
+      <div class="hr" style="margin:32px 0"></div>
+      <div class="mono" style="font-size:11px;color:#aaa">
+        github.com/NousResearch/hermes-agent
+      </div>
+    </div>
+  </div>
+</div>
+
+</div>
+
+<div class="slide-counter" id="counter">№ 01/08</div>
+
+<script>
+(function() {
+  var slides = document.querySelectorAll('.slide');
+  var counter = document.getElementById('counter');
+  var current = 0;
+  var total = slides.length;
+
+  function show(idx) {
+    var prev = current;
+    slides[prev].classList.remove('active');
+    current = ((idx % total) + total) % total;
+    slides[current].classList.add('active');
+    slides[prev].style.display = '';
+    slides[current].style.display = '';
+    counter.textContent = '№ ' + String(current + 1).padStart(2, '0') + '/' + String(total).padStart(2, '0');
+    window.location.hash = 's' + (current + 1);
+  }
+
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === ' ') {
+      e.preventDefault();
+      show(current + 1);
+    }
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      show(current - 1);
+    }
+  });
+
+  // Restore from hash
+  var h = window.location.hash;
+  if (h && h.match(/^#s\d+$/)) {
+    var n = parseInt(h.slice(2)) - 1;
+    if (n >= 0 && n < total) show(n);
+  }
+
+  // Clear any leftover inline display styles from initial render
+  slides.forEach(function(s) { s.style.display = ''; });
+})();
+</script>
+</body>
+</html>
